@@ -1,0 +1,433 @@
+-- Plants vs Brainrots Script Avançado
+-- Desenvolvido para o jogo do Yo Gurt Studio
+-- Use com executor de Roblox
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+-- Verificar se já existe uma GUI
+if game.CoreGui:FindFirstChild("PvBScriptGUI") then
+    game.CoreGui:FindFirstChild("PvBScriptGUI"):Destroy()
+end
+
+-- Criar GUI Principal
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local ScrollFrame = Instance.new("ScrollingFrame")
+
+-- Botões
+local AutoCollectBtn = Instance.new("TextButton")
+local AutoBuySeedsBtn = Instance.new("TextButton")
+local AutoPlantBtn = Instance.new("TextButton")
+local AutoDefeatBtn = Instance.new("TextButton")
+local AutoSellBtn = Instance.new("TextButton")
+local SpeedBtn = Instance.new("TextButton")
+local TeleportShopBtn = Instance.new("TextButton")
+local CollectAllBtn = Instance.new("TextButton")
+local MinimizeBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
+
+-- Configuração da GUI
+ScreenGui.Name = "PvBScriptGUI"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Frame Principal
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(100, 50, 200)
+MainFrame.Position = UDim2.new(0.3, 0, 0.2, 0)
+MainFrame.Size = UDim2.new(0, 380, 0, 450)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Sombra do Frame
+local Shadow = Instance.new("ImageLabel")
+Shadow.Name = "Shadow"
+Shadow.Parent = MainFrame
+Shadow.BackgroundTransparency = 1
+Shadow.Position = UDim2.new(0, -15, 0, -15)
+Shadow.Size = UDim2.new(1, 30, 1, 30)
+Shadow.ZIndex = 0
+Shadow.Image = "rbxasset://textures/ui/Controls/WindowShadow.png"
+Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+Shadow.ImageTransparency = 0.6
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(10, 10, 118, 118)
+
+-- Título
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(100, 50, 200)
+Title.BorderSizePixel = 0
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "🌻 Plants vs Brainrots 🧠"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 20
+
+-- Versão
+local Version = Instance.new("TextLabel")
+Version.Parent = Title
+Version.BackgroundTransparency = 1
+Version.Position = UDim2.new(0, 10, 0, 28)
+Version.Size = UDim2.new(0, 200, 0, 18)
+Version.Font = Enum.Font.Gotham
+Version.Text = "v2.0 - Script Avançado"
+Version.TextColor3 = Color3.fromRGB(200, 200, 200)
+Version.TextSize = 11
+Version.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Botão Minimizar
+MinimizeBtn.Name = "MinimizeBtn"
+MinimizeBtn.Parent = Title
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(255, 200, 0)
+MinimizeBtn.BorderSizePixel = 0
+MinimizeBtn.Position = UDim2.new(1, -70, 0, 10)
+MinimizeBtn.Size = UDim2.new(0, 28, 0, 28)
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.Text = "_"
+MinimizeBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+MinimizeBtn.TextSize = 20
+
+-- Botão Fechar
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = Title
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Position = UDim2.new(1, -35, 0, 10)
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 18
+
+-- ScrollFrame para os botões
+ScrollFrame.Name = "ScrollFrame"
+ScrollFrame.Parent = MainFrame
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.Position = UDim2.new(0, 0, 0, 55)
+ScrollFrame.Size = UDim2.new(1, 0, 1, -55)
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(100, 50, 200)
+
+-- Função para criar botões
+local function createButton(name, text, icon, position)
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Parent = ScrollFrame
+    button.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    button.BorderSizePixel = 0
+    button.Position = position
+    button.Size = UDim2.new(0, 340, 0, 45)
+    button.Font = Enum.Font.Gotham
+    button.Text = icon .. " " .. text
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 14
+    button.AutoButtonColor = true
+    
+    -- Efeito de hover
+    button.MouseEnter:Connect(function()
+        button.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    end)
+    button.MouseLeave:Connect(function()
+        if not button:GetAttribute("Active") then
+            button.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+        end
+    end)
+    
+    -- Corner arredondado
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+    
+    return button
+end
+
+-- Criar todos os botões
+AutoCollectBtn = createButton("AutoCollect", "Auto Coleta Dinheiro: OFF", "💰", UDim2.new(0, 20, 0, 10))
+AutoBuySeedsBtn = createButton("AutoBuySeeds", "Auto Comprar Sementes: OFF", "🌱", UDim2.new(0, 20, 0, 65))
+AutoPlantBtn = createButton("AutoPlant", "Auto Plantar: OFF", "🌻", UDim2.new(0, 20, 0, 120))
+AutoDefeatBtn = createButton("AutoDefeat", "Auto Derrotar Brainrots: OFF", "⚔️", UDim2.new(0, 20, 0, 175))
+AutoSellBtn = createButton("AutoSell", "Auto Vender Plantas: OFF", "💵", UDim2.new(0, 20, 0, 230))
+SpeedBtn = createButton("Speed", "Velocidade x2: OFF", "⚡", UDim2.new(0, 20, 0, 285))
+TeleportShopBtn = createButton("TpShop", "Teleportar para Loja", "🏪", UDim2.new(0, 20, 0, 340))
+CollectAllBtn = createButton("CollectAll", "Coletar Tudo Agora", "🎯", UDim2.new(0, 20, 0, 395))
+
+-- Ajustar tamanho do canvas
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 450)
+
+-- Variáveis de controle
+local Settings = {
+    AutoCollect = false,
+    AutoBuySeeds = false,
+    AutoPlant = false,
+    AutoDefeat = false,
+    AutoSell = false,
+    SpeedBoost = false,
+    OriginalSpeed = 16
+}
+
+-- Função para notificações
+local function notify(title, text, duration)
+    game.StarterGui:SetCore("SendNotification", {
+        Title = title;
+        Text = text;
+        Duration = duration or 3;
+    })
+end
+
+-- Função para alternar estado do botão
+local function toggleButton(button, settingName, onText, offText)
+    Settings[settingName] = not Settings[settingName]
+    local isActive = Settings[settingName]
+    
+    button:SetAttribute("Active", isActive)
+    button.Text = (isActive and onText or offText)
+    button.BackgroundColor3 = isActive and Color3.fromRGB(50, 150, 50) or Color3.fromRGB(35, 35, 45)
+    
+    return isActive
+end
+
+-- AUTO COLETA DE DINHEIRO
+AutoCollectBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(AutoCollectBtn, "AutoCollect", 
+        "💰 Auto Coleta Dinheiro: ON", "💰 Auto Coleta Dinheiro: OFF")
+    
+    if isActive then
+        spawn(function()
+            while Settings.AutoCollect do
+                task.wait(0.5)
+                pcall(function()
+                    -- Procurar por brainrots que geram dinheiro
+                    for _, obj in pairs(Workspace:GetDescendants()) do
+                        if obj:IsA("ClickDetector") or obj:IsA("ProximityPrompt") then
+                            if obj.Parent and (obj.Parent.Name:lower():find("brainrot") or 
+                               obj.Parent.Name:lower():find("cash") or 
+                               obj.Parent.Name:lower():find("money")) then
+                                fireclickdetector(obj)
+                            end
+                        end
+                    end
+                    
+                    -- Coletar dinheiro dos brainrots no inventário
+                    if Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") then
+                        for _, brainrot in pairs(Workspace:GetChildren()) do
+                            if brainrot.Name:find("Brainrot") and brainrot:FindFirstChild("Cash") then
+                                if Player:DistanceFromCharacter(brainrot.Position) < 50 then
+                                    pcall(function()
+                                        brainrot.Cash:FireServer()
+                                    end)
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+        notify("✅ Auto Coleta", "Coleta automática ativada!", 2)
+    end
+end)
+
+-- AUTO COMPRAR SEMENTES
+AutoBuySeedsBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(AutoBuySeedsBtn, "AutoBuySeeds",
+        "🌱 Auto Comprar Sementes: ON", "🌱 Auto Comprar Sementes: OFF")
+    
+    if isActive then
+        spawn(function()
+            while Settings.AutoBuySeeds do
+                task.wait(2)
+                pcall(function()
+                    -- Procurar vendedor de sementes
+                    local shopNPC = Workspace:FindFirstChild("ShopNPC") or 
+                                    Workspace:FindFirstChild("SeedShop") or
+                                    Workspace:FindFirstChild("Barry")
+                    
+                    if shopNPC then
+                        -- Tentar comprar sementes básicas
+                        if ReplicatedStorage:FindFirstChild("BuySeed") then
+                            ReplicatedStorage.BuySeed:FireServer("Basic")
+                        end
+                    end
+                end)
+            end
+        end)
+        notify("✅ Auto Compra", "Compra automática de sementes ativada!", 2)
+    end
+end)
+
+-- AUTO PLANTAR
+AutoPlantBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(AutoPlantBtn, "AutoPlant",
+        "🌻 Auto Plantar: ON", "🌻 Auto Plantar: OFF")
+    
+    if isActive then
+        spawn(function()
+            while Settings.AutoPlant do
+                task.wait(1)
+                pcall(function()
+                    -- Plantar sementes do inventário
+                    local backpack = Player:FindFirstChild("Backpack")
+                    if backpack then
+                        for _, seed in pairs(backpack:GetChildren()) do
+                            if seed.Name:find("Seed") then
+                                seed.Parent = Player.Character
+                                task.wait(0.1)
+                                seed:Activate()
+                                task.wait(0.5)
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+        notify("✅ Auto Plantar", "Plantio automático ativado!", 2)
+    end
+end)
+
+-- AUTO DERROTAR BRAINROTS
+AutoDefeatBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(AutoDefeatBtn, "AutoDefeat",
+        "⚔️ Auto Derrotar Brainrots: ON", "⚔️ Auto Derrotar Brainrots: OFF")
+    
+    if isActive then
+        spawn(function()
+            while Settings.AutoDefeat do
+                task.wait(0.1)
+                pcall(function()
+                    -- Focar nas plantas para atacar brainrots automaticamente
+                    for _, plant in pairs(Workspace:GetChildren()) do
+                        if plant:FindFirstChild("Attack") and plant:FindFirstChild("Owner") then
+                            if plant.Owner.Value == Player then
+                                plant.Attack:FireServer()
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+        notify("✅ Auto Ataque", "Ataque automático ativado!", 2)
+    end
+end)
+
+-- AUTO VENDER
+AutoSellBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(AutoSellBtn, "AutoSell",
+        "💵 Auto Vender Plantas: ON", "💵 Auto Vender Plantas: OFF")
+    
+    if isActive then
+        spawn(function()
+            while Settings.AutoSell do
+                task.wait(5)
+                pcall(function()
+                    -- Vender plantas comuns automaticamente
+                    if ReplicatedStorage:FindFirstChild("SellPlant") then
+                        for _, plant in pairs(Workspace:GetChildren()) do
+                            if plant:FindFirstChild("Rarity") and plant.Rarity.Value == "Common" then
+                                ReplicatedStorage.SellPlant:FireServer(plant)
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+        notify("✅ Auto Venda", "Venda automática ativada!", 2)
+    end
+end)
+
+-- VELOCIDADE
+SpeedBtn.MouseButton1Click:Connect(function()
+    local isActive = toggleButton(SpeedBtn, "SpeedBoost",
+        "⚡ Velocidade x2: ON", "⚡ Velocidade x2: OFF")
+    
+    if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+        if isActive then
+            Settings.OriginalSpeed = Player.Character.Humanoid.WalkSpeed
+            Player.Character.Humanoid.WalkSpeed = Settings.OriginalSpeed * 2
+            notify("✅ Velocidade", "Velocidade aumentada!", 2)
+        else
+            Player.Character.Humanoid.WalkSpeed = Settings.OriginalSpeed
+            notify("⚠️ Velocidade", "Velocidade normal", 2)
+        end
+    end
+end)
+
+-- TELEPORTE PARA LOJA
+TeleportShopBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        local shopNPC = Workspace:FindFirstChild("Barry") or 
+                       Workspace:FindFirstChild("ShopNPC") or
+                       Workspace:FindFirstChild("SeedShop")
+        
+        if shopNPC and Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") then
+            Player.Character.HumanoidRootPart.CFrame = shopNPC:FindFirstChildOfClass("Part").CFrame * CFrame.new(0, 3, 5)
+            notify("✅ Teleporte", "Teleportado para a loja!", 2)
+        else
+            notify("❌ Erro", "Loja não encontrada!", 3)
+        end
+    end)
+end)
+
+-- COLETAR TUDO
+CollectAllBtn.MouseButton1Click:Connect(function()
+    local collected = 0
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("ClickDetector") then
+                fireclickdetector(obj)
+                collected = collected + 1
+                task.wait(0.05)
+            end
+        end
+    end)
+    notify("✅ Coleta Completa", "Coletados " .. collected .. " itens!", 3)
+end)
+
+-- MINIMIZAR
+local isMinimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        MainFrame:TweenSize(UDim2.new(0, 380, 0, 50), "Out", "Quad", 0.3, true)
+        MinimizeBtn.Text = "+"
+    else
+        MainFrame:TweenSize(UDim2.new(0, 380, 0, 450), "Out", "Quad", 0.3, true)
+        MinimizeBtn.Text = "_"
+    end
+end)
+
+-- FECHAR
+CloseBtn.MouseButton1Click:Connect(function()
+    -- Desativar todos os recursos
+    for key, _ in pairs(Settings) do
+        if type(Settings[key]) == "boolean" then
+            Settings[key] = false
+        end
+    end
+    ScreenGui:Destroy()
+    notify("👋 Script Fechado", "Até a próxima!", 2)
+end)
+
+-- Resetar velocidade quando personagem respawna
+Player.CharacterAdded:Connect(function(char)
+    char:WaitForChild("Humanoid")
+    if Settings.SpeedBoost then
+        task.wait(0.5)
+        char.Humanoid.WalkSpeed = Settings.OriginalSpeed * 2
+    end
+end)
+
+-- Mensagem de inicialização
+notify("🌻 Plants vs Brainrots", "Script carregado com sucesso!", 3)
+print("=== Plants vs Brainrots Script v2.0 ===")
+print("✅ Script carregado e pronto para uso!")
+print("📝 Criado especificamente para o jogo do Yo Gurt Studio")
+print("========================================")
