@@ -1,0 +1,126 @@
+-- JP dos ScriptsHub - Roube um Brainrot
+-- Versão móvel com interface arrastável 💀
+
+-- Serviços
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local TweenService = game:GetService("TweenService")
+
+-- Interface
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "JPBrainrotHub"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 280, 0, 340)
+Frame.Position = UDim2.new(0.5, -140, 0.5, -170)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true -- ✅ Interface móvel
+Frame.Parent = ScreenGui
+Frame.ClipsDescendants = true
+
+-- Sombras suaves
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 12)
+
+local UIStroke = Instance.new("UIStroke", Frame)
+UIStroke.Thickness = 2
+UIStroke.Color = Color3.fromRGB(0, 150, 255)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Text = "🧠 JP Brainrot Hub 💀"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Função para criar botões
+local function criarBotao(nome, ordem, func)
+	local Botao = Instance.new("TextButton")
+	Botao.Size = UDim2.new(1, -20, 0, 40)
+	Botao.Position = UDim2.new(0, 10, 0, 45 + (ordem * 45))
+	Botao.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	Botao.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Botao.Font = Enum.Font.GothamBold
+	Botao.TextSize = 16
+	Botao.Text = nome
+	Botao.Parent = Frame
+
+	local corner = Instance.new("UICorner", Botao)
+	corner.CornerRadius = UDim.new(0, 8)
+
+	Botao.MouseButton1Click:Connect(func)
+end
+
+-- Funções principais
+criarBotao("⚡ Auto Roubar Brainrot", 0, function()
+	getgenv().AutoRoubar = not getgenv().AutoRoubar
+	while getgenv().AutoRoubar do
+		task.wait(0.3)
+		for _, v in pairs(workspace:GetDescendants()) do
+			if v.Name:lower():find("brainrot") and v:IsA("Part") then
+				firetouchinterest(Player.Character.HumanoidRootPart, v, 0)
+				firetouchinterest(Player.Character.HumanoidRootPart, v, 1)
+			end
+		end
+	end
+end)
+
+criarBotao("🚀 Fly (Voe)", 1, function()
+	loadstring(game:HttpGet("https://pastebin.com/raw/YydYvQrw"))()
+end)
+
+criarBotao("🏃 Aumentar Velocidade", 2, function()
+	Humanoid.WalkSpeed = 80
+end)
+
+criarBotao("🦘 Super Pulo", 3, function()
+	Humanoid.JumpPower = 200
+end)
+
+criarBotao("👁️ Ver Players (ESP)", 4, function()
+	for _, v in pairs(Players:GetPlayers()) do
+		if v ~= Player and v.Character then
+			local highlight = Instance.new("Highlight")
+			highlight.FillColor = Color3.fromRGB(255, 0, 0)
+			highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+			highlight.Parent = v.Character
+		end
+	end
+end)
+
+criarBotao("🌀 Teleportar Players", 5, function()
+	for _, v in pairs(Players:GetPlayers()) do
+		if v ~= Player and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+			v.Character.HumanoidRootPart.CFrame = Player.Character.HumanoidRootPart.CFrame + Vector3.new(3, 0, 3)
+		end
+	end
+end)
+
+criarBotao("❌ Fechar Hub", 6, function()
+	ScreenGui:Destroy()
+end)
+
+-- Efeito de entrada
+Frame.BackgroundTransparency = 1
+TweenService:Create(Frame, TweenInfo.new(1.2, Enum.EasingStyle.Quint), {BackgroundTransparency = 0}):Play()
+
+-- Mensagem de boas-vindas
+local Welcome = Instance.new("TextLabel", ScreenGui)
+Welcome.Size = UDim2.new(1, 0, 0, 50)
+Welcome.Position = UDim2.new(0, 0, 0.4, 0)
+Welcome.Text = "🧠 Seja Bem-Vindo ao JP Brainrot Hub 🧠"
+Welcome.TextColor3 = Color3.fromRGB(255, 255, 255)
+Welcome.Font = Enum.Font.GothamBlack
+Welcome.TextScaled = true
+Welcome.BackgroundTransparency = 1
+
+TweenService:Create(Welcome, TweenInfo.new(3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {TextTransparency = 1}):Play()
+task.wait(3.5)
+Welcome:Destroy()
