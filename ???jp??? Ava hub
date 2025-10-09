@@ -1,0 +1,254 @@
+-- Volleyball Legends Script
+-- Nome: ???jp???
+-- Features: Hitbox Extender, Auto Spin, Auto Rejoin, Auto Clicker para Lucky Spins
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+
+-- Configurações
+local Config = {
+    HitboxEnabled = false,
+    HitboxSize = 20,
+    AutoSpinEnabled = false,
+    AutoRejoinEnabled = true,
+    AutoClickerEnabled = false,
+    
+    -- Valores iniciais salvos
+    InitialYens = 0,
+    InitialSpins = 0,
+    InitialLuckySpins = 0,
+    
+    -- Salvar estilo/personagem atual
+    CurrentStyle = nil,
+    CurrentCharacter = nil,
+    
+    -- Contador de Lucky Spins coletados
+    LuckySpinsCollected = 0
+}
+
+-- Salvar valores iniciais e estilo atual
+local function SaveInitialValues()
+    local playerStats = LocalPlayer:FindFirstChild("leaderstats") or LocalPlayer:FindFirstChild("PlayerStats")
+    if playerStats then
+        Config.InitialYens = playerStats:FindFirstChild("Yens") and playerStats.Yens.Value or 0
+        Config.InitialSpins = playerStats:FindFirstChild("Spins") and playerStats.Spins.Value or 0
+        Config.InitialLuckySpins = playerStats:FindFirstChild("LuckySpins") and playerStats.LuckySpins.Value or 0
+    end
+    
+    pcall(function()
+        local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+        if character then
+            local style = LocalPlayer:FindFirstChild("CurrentStyle") or 
+                         LocalPlayer:FindFirstChild("EquippedStyle") or
+                         LocalPlayer:FindFirstChild("SelectedCharacter")
+            if style then
+                Config.CurrentStyle = style.Value
+                print("Estilo salvo: " .. tostring(Config.CurrentStyle))
+            end
+        end
+    end)
+end
+
+-- Monitor de valores (Auto Rejoin)
+local function MonitorValues()
+    spawn(function()
+        while Config.AutoRejoinEnabled do
+            wait(2)
+            pcall(function()
+                local style = LocalPlayer:FindFirstChild("CurrentStyle") or 
+                             LocalPlayer:FindFirstChild("EquippedStyle") or
+                             LocalPlayer:FindFirstChild("SelectedCharacter")
+                if style then
+                    Config.CurrentStyle = style.Value
+                end
+            end)
+            
+            local playerStats = LocalPlayer:FindFirstChild("leaderstats") or LocalPlayer:FindFirstChild("PlayerStats")
+            if playerStats then
+                local currentYens = playerStats:FindFirstChild("Yens") and playerStats.Yens.Value or 0
+                local currentSpins = playerStats:FindFirstChild("Spins") and playerStats.Spins.Value or 0
+                local currentLucky = playerStats:FindFirstChild("LuckySpins") and playerStats.LuckySpins.Value or 0
+                
+                if currentYens < Config.InitialYens or 
+                   currentSpins < Config.InitialSpins or 
+                   currentLucky < Config.InitialLuckySpins then
+                    
+                    warn("Valores diminuíram! Relogando e mantendo estilo...")
+                    warn("Estilo atual: " .. tostring(Config.CurrentStyle))
+                    if Config.CurrentStyle then
+                        _G.SavedStyle = Config.CurrentStyle
+                        _G.PreserveStyle = true
+                    end
+                    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+                end
+                
+                Config.InitialYens = math.max(Config.InitialYens, currentYens)
+                Config.InitialSpins = math.max(Config.InitialSpins, currentSpins)
+                Config.InitialLuckySpins = math.max(Config.InitialLuckySpins, currentLucky)
+            end
+        end
+    end)
+end
+
+-- Hitbox Extender
+local function ExtendHitbox()
+    spawn(function()
+        while Config.HitboxEnabled do
+            wait(0.1)
+            for _, player in pairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character then
+                    local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        hrp.Size = Vector3.new(Config.HitboxSize, Config.HitboxSize, Config.HitboxSize)
+                        hrp.Transparency = 0.8
+                        hrp.CanCollide = false
+                    end
+                end
+            end
+        end
+    end)
+end
+
+-- Auto Spin
+local function AutoSpin()
+    spawn(function()
+        while Config.AutoSpinEnabled do
+            wait(0.5)
+            local spinButton = LocalPlayer.PlayerGui:FindFirstChild("SpinGui")
+            if spinButton then
+                local btn = spinButton:FindFirstDescendant("SpinButton") or spinButton:FindFirstDescendant("Spin")
+                if btn then
+                    for _, connection in pairs(getconnections(btn.MouseButton1Click)) do
+                        connection:Fire()
+                    end
+                end
+            end
+            
+            for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
+                if v:IsA("RemoteEvent") and (v.Name:lower():find("spin") or v.Name:lower():find("roll")) then
+                    v:FireServer()
+                end
+            end
+        end
+    end)
+end
+
+-- Auto Clicker para Lucky Spins
+local function AutoClickerLuckySpins()
+    spawn(function()
+        while Config.AutoClickerEnabled do
+            wait(0.3)
+            local clicked = false
+            for _, gui in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+                if gui:IsA("TextButton") or gui:IsA("ImageButton") then
+                    local buttonText = gui.Text:lower()
+                    local buttonName = gui.Name:lower()
+                    if buttonText:find("claim") or buttonText:find("lucky") or buttonName:find("reward") then
+                        for _, connection in pairs(getconnections(gui.MouseButton1Click)) do
+                            connection:Fire()
+                            clicked = true
+                            Config.LuckySpinsCollected = Config.LuckySpinsCollected + 2
+                            print("Lucky Spins coletados: +" .. Config.LuckySpinsCollected)
+                        end
+                        pcall(function() gui.Activated:Fire() end)
+                    end
+                end
+            end
+        end
+    end)
+end
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local HitboxToggle = Instance.new("TextButton")
+local AutoSpinToggle = Instance.new("TextButton")
+local AutoRejoinToggle = Instance.new("TextButton")
+local AutoClickerToggle = Instance.new("TextButton")
+local StatusLabel = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+
+ScreenGui.Name = "VolleyballLegendsGUI"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.35, 0, 0.25, 0)
+MainFrame.Size = UDim2.new(0, 350, 0, 340)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Title.BorderSizePixel = 0
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "???jp???"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+
+CloseButton.Parent = MainFrame
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.BorderSizePixel = 0
+CloseButton.Position = UDim2.new(0.9, 0, 0, 5)
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 16
+
+HitboxToggle.Parent = MainFrame
+HitboxToggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+HitboxToggle.BorderSizePixel = 0
+HitboxToggle.Position = UDim2.new(0.1, 0, 0, 60)
+HitboxToggle.Size = UDim2.new(0.8, 0, 0, 40)
+HitboxToggle.Font = Enum.Font.Gotham
+HitboxToggle.Text = "Hitbox Extender: OFF"
+HitboxToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitboxToggle.TextSize = 14
+
+AutoSpinToggle.Parent = MainFrame
+AutoSpinToggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+AutoSpinToggle.BorderSizePixel = 0
+AutoSpinToggle.Position = UDim2.new(0.1, 0, 0, 110)
+AutoSpinToggle.Size = UDim2.new(0.8, 0, 0, 40)
+AutoSpinToggle.Font = Enum.Font.Gotham
+AutoSpinToggle.Text = "Auto Spin: OFF"
+AutoSpinToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoSpinToggle.TextSize = 14
+
+AutoRejoinToggle.Parent = MainFrame
+AutoRejoinToggle.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+AutoRejoinToggle.BorderSizePixel = 0
+AutoRejoinToggle.Position = UDim2.new(0.1, 0, 0, 160)
+AutoRejoinToggle.Size = UDim2.new(0.8, 0, 0, 40)
+AutoRejoinToggle.Font = Enum.Font.Gotham
+AutoRejoinToggle.Text = "Auto Rejoin: ON"
+AutoRejoinToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoRejoinToggle.TextSize = 14
+
+AutoClickerToggle.Parent = MainFrame
+AutoClickerToggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+AutoClickerToggle.BorderSizePixel = 0
+AutoClickerToggle.Position = UDim2.new(0.1, 0, 0, 210)
+AutoClickerToggle.Size = UDim2.new(0.8, 0, 0, 40)
+AutoClickerToggle.Font = Enum.Font.Gotham
+AutoClickerToggle.Text = "Auto Lucky Clicker: OFF"
+AutoClickerToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoClickerToggle.TextSize = 14
+
+StatusLabel.Parent = MainFrame
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0.1, 0, 0, 260)
+StatusLabel.Size = UDim2.new(0.8, 0, 0, 70)
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.Text = "Status: Aguardando...\nLucky Spins: +0 (x2 por click)"
+StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+StatusLabel.TextSize = 12
+StatusLabel.TextWrapped = true
+StatusLabel.TextYAlignment = Enum.TextYAlignment.Top
